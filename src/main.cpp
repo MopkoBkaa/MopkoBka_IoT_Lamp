@@ -5,6 +5,7 @@ void handleStatus();
 void handleControl();
 void handleNotFound();
 void handleRoot();
+int analysValuePhotores(int &lightValueOld,int lightValueNew);
 // Настройки WiFi
 const char* ssid = "Xiaomi_DFE0";      // Замените на ваш SSID
 const char* password = "01302004";  // Замените на ваш пароль
@@ -27,6 +28,7 @@ bool lastBtnOnOffState = HIGH;
 unsigned long lastClientHandle = 0;
 //const unsigned long RESTART_TIMEOUT = 600000;// надо решить это // 10 минут
 int valueAutoLampPOROG = 750; 
+int lightValueOld = 1;
 
 void setup() {
   Serial.begin(9600);
@@ -92,6 +94,8 @@ void loop() {
     Serial.print(flagManualAuto ? "AUTO" : "MANUAL");
     Serial.print(" | Power: ");
     Serial.println(flagOnOff ? "ON" : "OFF");
+    Serial.println(lightValueOld);
+    
     lastDebug = millis();
   }
   
@@ -121,6 +125,8 @@ void loop() {
   if (flagOnOff) {
     if (flagManualAuto) {
       int lightValue = analogRead(photoRes);
+      lightValue = analysValuePhotores(lightValueOld,lightValue);
+
       if (lightValue > valueAutoLampPOROG) {
         digitalWrite(lamp, HIGH);
       }
@@ -187,6 +193,19 @@ void handleRoot() {
 }
 
 void handleNotFound() {
+
   lastClientHandle = millis();
   server.send(404, "text/plain", "Not Found");
 }
+
+int analysValuePhotores(int &lightValueOld,int lightValueNew){
+
+  if (abs(lightValueNew - lightValueOld) > 150) {
+        lightValueOld = lightValueNew;  // Работает с оригиналом
+        return lightValueNew;
+    }
+    return lightValueOld;
+    Serial.println("старый " + lightValueOld);
+}
+  
+  
